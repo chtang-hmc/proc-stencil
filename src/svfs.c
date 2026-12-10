@@ -3,7 +3,7 @@
 #include "dirent.h"
 #include "sys/disk/disk.h"
 #include "util/string.h"
-#include "slab_allocator.h"
+#include "buddy_allocator.h"
 #include <stdio.h>
 
 fs_ops_t svfs_fsops = {.fs_init = svfs_init,
@@ -30,7 +30,6 @@ static vnode_ops_t svfs_file_vops = {.read = svfs_read,
                                      .flush_pframe = NULL};
 
 static svfs_t svfs;
-static slab_allocator_t svfs_node_allocator;
 
 /*
  * TODO: implement me!
@@ -61,11 +60,9 @@ void svfs_init()
     vfs_root_fs.fs_ops = &svfs_fsops;
     list_init(&vfs_root_fs.vnode_list);
     spinlock_init(&vfs_root_fs.vnode_list_mutex);
-    slab_allocator_init(&svfs_node_allocator, sizeof(svfs_node_t));
-    vfs_root_fs.vnode_allocator = &svfs_node_allocator;
 
     // create the root vnode
-    svfs_node_t *root = slab_obj_alloc(svfs_node_allocator);
+    svfs_node_t *root = buddy_obj_alloc(sizeof(svfs_node_t));
     if (root == NULL)
         return;
 
@@ -521,7 +518,7 @@ long svfs_mknod(vnode_t *dir, const char *name, long namelen, vnode_t **out)
     if (num <= 0 || num >= SV_NUM_INODES || svfs_alloc_inode(&svfs) != 0)
         return -1;
 
-    svfs_node_t *node = slab_obj_alloc(svfs_node_allocator);
+    svfs_node_t *node = buddy_obj_alloc(sizeof(svfs_node_t));
     if (!node) return -1;
 
     *node = (svfs_node_t){0};
@@ -705,7 +702,7 @@ long svfs_lookup(vnode_t *dir, const char *name, long namelen, vnode_t **out)
     spinlock_unlock(&fs->vnode_list_mutex);
 
     // otherwise create a vnode for it
-    svfs_node_t *node = slab_obj_alloc(svfs_node_allocator);
+    svfs_node_t *node = buddy_obj_alloc(sizeof(svfs_node_t));
     if (!node) return -1;
 
     *node = (svfs_node_t){0};
@@ -803,9 +800,7 @@ long svfs_read_pframe(vnode_t *vnode, long pagenum, pframe_t **pfp)
         return -1;
 
     // makes a new frame to store the data
-    slab_allocator_t alloc;
-    slab_allocator_init(&alloc, sizeof(pframe_t));
-    pframe_t *pf = slab_obj_alloc(alloc);
+    pframe_t *pf = buddy_obj_alloc(sizeof(pframe_t));
 
     if (pf == NULL)
         return -1;

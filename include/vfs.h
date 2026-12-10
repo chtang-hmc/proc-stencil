@@ -5,7 +5,6 @@
 #include "util/spinlock.h"
 
 struct fs;
-struct slab_allocator;
 struct vnode;
 
 typedef struct fs_ops {
@@ -18,7 +17,6 @@ typedef struct fs {
 
     fs_ops_t *fs_ops;
 
-    struct slab_allocator *vnode_allocator;
     list_t vnode_list;
     spinlock_t vnode_list_mutex;
 } fs_t;

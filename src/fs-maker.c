@@ -11,10 +11,9 @@
 static int write_at_block(FILE *f, long block, const void *data, size_t size);
 
 static char shell_data[SV_NDIRECT_BLKS * SV_BLOCK_SIZE];
-static long shell_size = 0;   // bytes
-static long shell_blocks = 0; // blocks those bytes occupy
+static long shell_size = 0;
+static long shell_blocks = 0;
 
-// the first block still free once the shell has been placed
 static long first_free_block(void)
 {
     return SV_FIRST_FREE_BLOCK + shell_blocks;
@@ -42,7 +41,6 @@ static int read_shell(void)
         return -1;
     }
 
-    // the buffer is a whole number of blocks, so the tail should already be zero padded
     memset(shell_data, 0, sizeof(shell_data));
     if (fread(shell_data, 1, shell_size, f) != (size_t)shell_size)
     {
@@ -55,7 +53,6 @@ static int read_shell(void)
     return 0;
 }
 
-// copy the binary onto the disk one block at a time
 static int write_shell(FILE *f)
 {
     for (long i = 0; i < shell_blocks; ++i)
@@ -94,7 +91,7 @@ static int write_superblock(FILE *f)
     svfs_super_t super;
     memset(&super, 0, sizeof(super));
     super.svs_magic = SV_MAGIC_NO;
-    super.svs_free_inode = SHELL_INODE + 1; // inode 1 now holds the shell
+    super.svs_free_inode = SHELL_INODE + 1;
     super.svs_nfree = SV_NUM_DATA_BLOCKS - 1 - shell_blocks;
     super.svs_root_inode = 0;             // pointer to root inode
     super.svs_num_inodes = SV_NUM_INODES; // number of inodes in the system
@@ -122,13 +119,13 @@ static int write_inodes(FILE *f)
             inode.svi_mode = SV_MODE_DIRECTORY;
             inode.svi_un.svi_size = 3 * sizeof(dirent_t);
             inode.svi_direct_blocks[0] = SV_DATA_START_BLOCK; // first data block after the inodes
-            inode.svi_count = 3;                              // ".", ".." and "shell"
+            inode.svi_count = 3;
         }
         else if (i == SHELL_INODE)
-        { // the shell binary
+        {
             inode.svi_mode = SV_MODE_REGULAR;
             inode.svi_un.svi_size = shell_size;
-            inode.svi_count = 1; // the one dirent in the root directory
+            inode.svi_count = 1;
             for (long b = 0; b < shell_blocks; ++b)
             {
                 inode.svi_direct_blocks[b] = SHELL_FIRST_BLOCK + b;
@@ -172,7 +169,6 @@ static int write_root_dir(FILE *f)
     strcpy(entries[1].d_name, "..");
     entries[1].d_off = 2 * sizeof(dirent_t); // whatever is after that
 
-    // 2nd entry = the shell binary
     entries[2].d_ino = SHELL_INODE;
     strcpy(entries[2].d_name, "shell");
     entries[2].d_off = 3 * sizeof(dirent_t);
@@ -184,7 +180,7 @@ static int write_root_dir(FILE *f)
 // since we have 128 total blocks and only 30 spots in the free block list
 static int write_free_list(FILE *f)
 {
-    long c = first_free_block() + SV_NFBLKS_PER_NODE - 1; // first block in the chain of blocks
+    long c = first_free_block() + SV_NFBLKS_PER_NODE - 1;
     while (c != 0)
     {
         long array[SV_NFBLKS_PER_NODE];
@@ -209,7 +205,6 @@ static int write_free_list(FILE *f)
 
 int main()
 {
-    // the size has to be known before the superblock and inodes are written
     if (read_shell() != 0)
     {
         return 1;

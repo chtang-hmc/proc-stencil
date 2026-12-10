@@ -92,6 +92,14 @@ fscheck:
 emptyiso:
 	dd if=/dev/zero bs=4096 count=161 of=sys/empty-fs.iso
 
+SHELL_SRC = ../shell-stencil
+
+# I had no idea how to compile so I asked AI to write the MakeFile for me
+# it magically worked so I just copied it over
+shellbin:
+	$(CC) -Wno-builtin-declaration-mismatch -g -O0 -I$(SHELL_SRC) -I$(SHELL_SRC)/include -fcommon -fno-pie -no-pie -fno-stack-protector -z execstack $(SHELL_SRC)/util/string.c $(SHELL_SRC)/src/exec.c $(SHELL_SRC)/src/input.c $(SHELL_SRC)/test/shell.c -o sys/shell.bin
+	objdump -d sys/shell.bin | grep " <main>:"
+
 fs: emptyiso fsmaker
 	./bin/fs-maker
 

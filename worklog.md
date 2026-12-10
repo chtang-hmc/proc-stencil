@@ -24,3 +24,9 @@ Copied over all of the file system code and MakeFile. Did the slab vs. buddy swa
 My server stopped working so I made a Linux Docker image on my mac to continue do this.
 
 svfs.c needs memcpy and memset. Turns out none of the three versions I have across my repos actually compile. mm's memset does `p = byte` which assigns the pointer instead of writing memory, fs's memcpy has a stray S and an undeclared i, and shell's memset indexes a void* with size_t not declared. None of them were ever in a Makefile so nothing caught it. Decided not to rite my own. I just declared them in util/string.h with prototypes matching libc and let the C library supply them.
+
+"At what point would we need this to happen if we are setting the main
+function of the init process to be the main function of the shell?"
+    The load has to happen before kthread_create. The thread's entry point gets baked into its context when the context is set up, so the function pointer has to already exist. Order is mount -> lookup -> read into memory -> compute the pointer -> create proc -> create thread.
+
+Added the compilation command for the shell binary. Seems to be working?

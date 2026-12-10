@@ -11,7 +11,7 @@ typedef void (*init_func_t)();
 init_func_t init_funcs[] = {
     mem_init,
     buddy_init,
-    svfs_init, // mount the disk
+    svfs_init,
     proc_init,
     kthread_init,
     sched_init,
@@ -39,7 +39,6 @@ static long load_shell(void)
         return -1;
     }
 
-    // give the image whole pages
     long npages = (shell->vn_len + PAGE_SIZE - 1) / PAGE_SIZE;
     char *image = page_alloc_n(npages);
     if (image == NULL)
@@ -95,8 +94,6 @@ int main(int argc, char **argv)
         init_funcs[i]();
     }
 
-    // init runs the shell, so its code has to be in memory before the
-    // thread that will execute it is created
     if (load_shell() != 0)
     {
         return -1;

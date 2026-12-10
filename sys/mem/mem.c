@@ -14,5 +14,7 @@ int mem_init()
         return -1;
     }
 
+    mem_size = (long)size;
+
     return 0;
 }

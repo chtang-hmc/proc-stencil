@@ -59,5 +59,43 @@ multithreadtest: $(ALL)
 buddytest:
 	$(CC) $(FLAGS) $(INCLUDE) test/buddy_test.c src/buddy_allocator.c sys/mem/mem.c -o bin/buddy_test
 
+# file system compilation commands
+FSDEVS = disk
+FSLIBS = svfs mobj namev vnode
+FSOBJS = bin/disk.o bin/svfs.o bin/mobj.o bin/namev.o bin/vnode.o
+FSALL = $(FSDEVS) $(FSLIBS)
+
+disk:
+	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) sys/disk/disk.c -o bin/disk.o
+
+svfs:
+	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) src/svfs.c -o bin/svfs.o
+
+mobj:
+	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) src/mobj.c -o bin/mobj.o
+
+namev:
+	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) src/namev.c -o bin/namev.o
+
+vnode:
+	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) src/vnode.c -o bin/vnode.o
+
+fsobjs: $(FSALL)
+
+fsmaker:
+	$(CC) $(FLAGS) $(INCLUDE) src/fs-maker.c -o bin/fs-maker
+
+fscheck:
+	$(CC) $(FLAGS) $(INCLUDE) test/fs-check.c -o bin/fs-check
+
+emptyiso:
+	dd if=/dev/zero bs=4096 count=161 of=sys/empty-fs.iso
+
+fs: emptyiso fsmaker
+	./bin/fs-maker
+
+fstest: fs fscheck
+	./bin/fs-check
+
 clean:
 	rm -f bin/*

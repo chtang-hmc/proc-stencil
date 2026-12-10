@@ -16,9 +16,9 @@
 /* Process states */
 typedef enum
 {
-    PROC_PENDING,                // Has threads that have not yet been run
-    PROC_RUNNING,                // Has running threads
-    PROC_DEAD                    // Exited, but not yet wait'ed
+    PROC_PENDING, // Has threads that have not yet been run
+    PROC_RUNNING, // Has running threads
+    PROC_DEAD     // Exited, but not yet wait'ed
 } proc_state_t;
 
 /* Process descriptor */
@@ -27,17 +27,17 @@ typedef struct proc
     pid_t p_pid;                 // Process ID
     char p_name[MAX_STRING_LEN]; // Process name
 
-    list_t p_threads;            // Threads list
-    spinlock_t p_threads_lock;   // lock for threads list
-    list_t p_children;           // Children list
-    spinlock_t p_children_lock;  // lock for children list
-    struct proc *p_pproc;        // Parent process
+    list_t p_threads;           // Threads list
+    spinlock_t p_threads_lock;  // lock for threads list
+    list_t p_children;          // Children list
+    spinlock_t p_children_lock; // lock for children list
+    struct proc *p_pproc;       // Parent process
 
-    list_link_t p_list_link;     // Link of list of all processes
-    list_link_t p_child_link;    // Link on parent's list of children
+    list_link_t p_list_link;  // Link of list of all processes
+    list_link_t p_child_link; // Link on parent's list of children
 
-    long p_status;               // Exit status
-    proc_state_t p_state;        // Process state
+    long p_status;        // Exit status
+    proc_state_t p_state; // Process state
 } proc_t;
 
 /********************************
@@ -57,7 +57,6 @@ proc_t idleproc;
 
 // pointer to the init process
 proc_t *proc_initproc;
-
 
 /*************
  * Functions *
@@ -96,7 +95,6 @@ void proc_destroy(proc_t *proc);
  */
 void proc_cleanup();
 
-
 /*
  * Handles exiting of a thread running on the current process
  * @param retval: the exit code for the thread
@@ -116,5 +114,10 @@ void proc_kill(proc_t *proc, long status);
  * direct children of the idle process
  */
 void proc_kill_all(void);
+
+void *(*proc_shell_start)(long, void *);
+
+// byte offset of main() within sys/shell.bin.
+#define SHELL_MAIN_OFFSET 0x1a4e
 
 #endif // __PROC_H__

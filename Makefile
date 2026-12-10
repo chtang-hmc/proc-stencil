@@ -17,6 +17,11 @@ ALLOCOBJS = bin/buddy_allocator.o
 LIBOBJS = bin/proc.o bin/kthread.o bin/context.o bin/sched.o
 ALLOBJS = $(DEVOBJS) $(UTILOBJS) $(ALLOCOBJS) $(LIBOBJS)
 
+FSDEVS = disk
+FSLIBS = svfs mobj namev vnode
+FSOBJS = bin/disk.o bin/svfs.o bin/mobj.o bin/namev.o bin/vnode.o
+FSALL = $(FSDEVS) $(FSLIBS)
+
 mem:
 	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) sys/mem/mem.c -o bin/mem.o
 
@@ -47,8 +52,8 @@ context: $(UTILS) $(ALLOCS)
 sched: $(UTILS) $(ALLOCS)
 	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) $(UTILOBJS) $(ALLOCOBJS) src/sched.c -o bin/sched.o
 
-boottest: $(ALL)
-	$(CC) $(FLAGS) $(INCLUDE) $(ALLOBJS) test/boot_test.c -o bin/boot_test
+boottest: $(ALL) $(FSALL)
+	$(CC) $(FLAGS) $(INCLUDE) $(ALLOBJS) $(FSOBJS) test/boot_test.c -o bin/boot_test
 
 forktest: $(ALL)
 	$(CC) $(FLAGS) $(INCLUDE) $(ALLOBJS) test/fork_test.c -o bin/fork_test
@@ -60,10 +65,6 @@ buddytest:
 	$(CC) $(FLAGS) $(INCLUDE) test/buddy_test.c src/buddy_allocator.c sys/mem/mem.c -o bin/buddy_test
 
 # file system compilation commands
-FSDEVS = disk
-FSLIBS = svfs mobj namev vnode
-FSOBJS = bin/disk.o bin/svfs.o bin/mobj.o bin/namev.o bin/vnode.o
-FSALL = $(FSDEVS) $(FSLIBS)
 
 disk:
 	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) sys/disk/disk.c -o bin/disk.o

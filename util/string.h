@@ -8,4 +8,8 @@ void strncpy(char *dest, const char *src, long len);
 
 int strlen(const char *str);
 
+void *memcpy(void *dest, const void *src, unsigned long n);
+
+void *memset(void *s, int c, unsigned long n);
+
 #endif // __STRING_H__

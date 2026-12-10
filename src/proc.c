@@ -11,10 +11,9 @@ void proc_init()
 
     // initialize first process
     proc_idleproc_init();
-    curproc = proc_initproc;
 
     // initialize thread queue
-    sched_init(); 
+    sched_init();
 }
 
 void proc_idleproc_init()
@@ -27,7 +26,7 @@ void proc_idleproc_init()
     spinlock_init(&idleproc.p_threads_lock);
     list_init(&idleproc.p_children);
     spinlock_init(&idleproc.p_children_lock);
-    idleproc.p_pproc = NULL; 
+    idleproc.p_pproc = NULL;
 
     list_link_init(&idleproc.p_list_link, NULL);
     list_link_init(&idleproc.p_child_link, NULL);
@@ -52,7 +51,15 @@ proc_t *proc_create(const char *name)
     proc_t *new_proc = buddy_obj_alloc(sizeof(proc_t));
     new_proc->p_pid = next_pid;
     next_pid++;
-    strncpy(new_proc->p_name, name, strlen(name));
+
+    // we need to clamp before copying string
+    int name_len = strlen(name);
+    if (name_len > MAX_STRING_LEN - 1)
+    {
+        name_len = MAX_STRING_LEN - 1;
+    }
+    strncpy(new_proc->p_name, name, name_len);
+    new_proc->p_name[name_len] = '\0';
 
     list_init(&new_proc->p_threads);
 
@@ -75,19 +82,22 @@ proc_t *proc_create(const char *name)
     list_insert(&proc_list, &new_proc->p_list_link);
     spinlock_unlock(&proc_list_lock);
 
-    idleproc.p_status = 0;
-    idleproc.p_state = PROC_PENDING;
+    new_proc->p_status = 0;
+    new_proc->p_state = PROC_PENDING;
 
     return new_proc;
 }
 
 void proc_destroy(proc_t *proc)
 {
-    if (proc != curproc) {
+    if (proc != curproc)
+    {
         spinlock_lock(&proc_list_lock);
         list_remove_link(&proc_list, &proc->p_list_link);
         spinlock_unlock(&proc_list_lock);
-    } else {
+    }
+    else
+    {
         list_remove_link(&proc_list, &proc->p_list_link);
     }
     buddy_obj_free(sizeof(proc_t), proc);
@@ -123,12 +133,13 @@ void proc_thread_exiting(void *retval)
     spinlock_unlock(&kt_runq.tq_lock);
 
     spinlock_unlock(&curproc->p_threads_lock);
-    
+
     if (curproc->p_threads.size == 0)
     {
         curproc->p_state = PROC_DEAD;
         curproc->p_status = (long)retval;
-        if (curproc == proc_initproc) {
+        if (curproc == proc_initproc)
+        {
             initproc_finish();
         }
     }

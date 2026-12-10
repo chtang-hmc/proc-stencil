@@ -1,19 +1,19 @@
 CC = gcc
-FLAGS = -Og -g -Wall -fsanitize=address
+FLAGS = -Og -g -Wall -fcommon
 LIBFLAGS = -c
 INCLUDE = -I. -Iinclude
 
 # DEVS = mem disk cpu
 DEVS = mem
 UTILS = spinlock list string
-ALLOCS = slaballocator
+ALLOCS = buddyallocator
 LIBS = proc kthread context sched
 ALL = $(DEVS) $(UTILS) $(ALLOCS) $(LIBS)
 
 # DEVOBJS = bin/mem.o bin/disk.o bin/cpu.o
 DEVOBJS = bin/mem.o
 UTILOBJS = bin/spinlock.o bin/list.o bin/string.o
-ALLOCOBJS = bin/slab_allocator.o
+ALLOCOBJS = bin/buddy_allocator.o
 LIBOBJS = bin/proc.o bin/kthread.o bin/context.o bin/sched.o
 ALLOBJS = $(DEVOBJS) $(UTILOBJS) $(ALLOCOBJS) $(LIBOBJS)
 
@@ -31,6 +31,9 @@ string:
 
 slaballocator:
 	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) src/slab_allocator.c -o bin/slab_allocator.o
+
+buddyallocator:
+	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE) src/buddy_allocator.c -o bin/buddy_allocator.o
 
 proc: $(UTILS) $(ALLOCS)
 	$(CC) $(FLAGS) $(LIBFLAGS) $(INCLUDE)  $(UTILOBJS) $(ALLOCOBJS) src/proc.c -o bin/proc.o
@@ -52,6 +55,9 @@ forktest: $(ALL)
 
 multithreadtest: $(ALL)
 	$(CC) $(FLAGS) $(INCLUDE) $(ALLOBJS) test/multithread_test.c -o bin/multithread_test
+
+buddytest:
+	$(CC) $(FLAGS) $(INCLUDE) test/buddy_test.c src/buddy_allocator.c sys/mem/mem.c -o bin/buddy_test
 
 clean:
 	rm -f bin/*

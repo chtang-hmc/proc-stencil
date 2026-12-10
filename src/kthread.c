@@ -4,14 +4,13 @@ kthread_t *curthr;
 
 void kthread_init()
 {
-    slab_allocator_init(&kthread_allocator, sizeof(kthread_t));
+    // nothing to set up here because buddy_init() prepares the allocator
 }
 
 kthread_t *kthread_create(proc_t *proc, kthread_func_t func, long arg1,
                           void *arg2)
 {
-    slab_allocator_init(&kthread_allocator, sizeof(kthread_t));
-    kthread_t *new_kthread = slab_obj_alloc(kthread_allocator);
+    kthread_t *new_kthread = buddy_obj_alloc(sizeof(kthread_t));
 
     new_kthread->kt_kstack = page_alloc_n(DEFAULT_STACK_SIZE_PAGES);
     new_kthread->kt_retval = NULL;
@@ -46,8 +45,7 @@ kthread_t *kthread_clone(kthread_t *thread)
 {
     spinlock_lock(&thread->kt_lock);
 
-    slab_allocator_init(&kthread_allocator, sizeof(kthread_t));
-    kthread_t *new_kthread = slab_obj_alloc(kthread_allocator);
+    kthread_t *new_kthread = buddy_obj_alloc(sizeof(kthread_t));
 
     new_kthread->kt_kstack = page_alloc_n(DEFAULT_STACK_SIZE_PAGES);
     new_kthread->kt_retval = thread->kt_retval;
@@ -84,7 +82,7 @@ void kthread_destroy(kthread_t *thread)
     spinlock_unlock(&thread->kt_proc->p_threads_lock);
 
     // deallocate
-    slab_obj_free(kthread_allocator, thread);
+    buddy_obj_free(sizeof(kthread_t), thread);
 }
 
 void kthread_cancel(kthread_t *thread, void *retval)

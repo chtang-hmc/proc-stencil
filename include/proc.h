@@ -4,7 +4,7 @@
 #include "kthread.h"
 #include "sched.h"
 
-#include "slab_allocator.h"
+#include "buddy_allocator.h"
 
 #include "util/list.h"
 #include "util/ktypes.h"
@@ -58,8 +58,6 @@ proc_t idleproc;
 // pointer to the init process
 proc_t *proc_initproc;
 
-// allocator for process descriptors
-slab_allocator_t proc_allocator;
 
 /*************
  * Functions *

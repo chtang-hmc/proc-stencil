@@ -8,7 +8,7 @@ const int NUM_INITS = 6;
 typedef void (*init_func_t)();
 init_func_t init_funcs[] = {
     mem_init,
-    slab_init,
+    buddy_init,
     proc_init,
     kthread_init,
     sched_init,

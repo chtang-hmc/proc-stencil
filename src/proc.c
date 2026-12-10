@@ -8,7 +8,6 @@ void proc_init()
     list_init(&proc_list);
     spinlock_init(&proc_list_lock);
     next_pid = 0;
-    slab_allocator_init(&proc_allocator, sizeof(proc_t));
 
     // initialize first process
     proc_idleproc_init();
@@ -50,7 +49,7 @@ void initproc_finish()
 
 proc_t *proc_create(const char *name)
 {
-    proc_t *new_proc = slab_obj_alloc(proc_allocator);
+    proc_t *new_proc = buddy_obj_alloc(sizeof(proc_t));
     new_proc->p_pid = next_pid;
     next_pid++;
     strncpy(new_proc->p_name, name, strlen(name));
@@ -91,7 +90,7 @@ void proc_destroy(proc_t *proc)
     } else {
         list_remove_link(&proc_list, &proc->p_list_link);
     }
-    slab_obj_free(proc_allocator, proc);
+    buddy_obj_free(sizeof(proc_t), proc);
 }
 
 void proc_cleanup()
